@@ -61,6 +61,14 @@ svg{width:27px;height:27px;fill:currentColor}
 #vol::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 10px #ffc4b0}
 main{border:1.5px solid transparent;background:linear-gradient(#3a2b5ecc,#3a2b5ecc) padding-box,linear-gradient(150deg,#ffe3d6,#ffffff1a 35%,#ffffff1a 65%,#ff9fc0) border-box;box-shadow:0 0 34px #ffb3c733,0 24px 70px #1a103066}
 #av{box-shadow:0 0 0 3px #ff9fc0,0 0 26px #ff9fc088}
+.wrap{margin-top:100px}
+#cat{position:absolute;left:50%;top:-150px;width:170px;height:170px;margin-left:-85px;object-fit:contain;object-position:bottom;pointer-events:none;z-index:2;transform-origin:50% 100%;animation:sway 2s ease-in-out infinite alternate;filter:drop-shadow(0 6px 10px #0006)}
+.playing #cat{animation:dance .9s ease-in-out infinite}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes dance{0%,100%{transform:translateX(-18px) rotate(-12deg)}25%,75%{transform:translateY(-14px) scale(.96,1.05)}50%{transform:translateX(18px) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){#cat{animation:none!important}}
+.wrap{margin-top:130px}
+#cat[src="cat.gif"],.playing #cat[src="cat.gif"]{animation:none;top:-157px}
 </style>
 </head>
 <body>
@@ -73,6 +81,7 @@ main{border:1.5px solid transparent;background:linear-gradient(#3a2b5ecc,#3a2b5e
 <button id="gate">tap to come in ♡</button>
 <div class="wrap">
 <main id="card">
+  <img id="cat" src="cat.gif" onerror="this.onerror=null;this.src='cat.png'" alt="">
   <img id="av" src="pfp.png" onerror="this.onerror=null;this.src='https://github.com/Rkg1s.png'" alt="Rk’s avatar">
   <h1>Rk</h1>
   <p class="bio">just a random guy making random things.<br>stay a while, the music’s nice.</p>
@@ -169,6 +178,8 @@ $('pv').onclick=()=>{
 };
 if(au.src)lyrics();
 
+au.addEventListener('play',()=>$('card').classList.add('playing'));
+au.addEventListener('pause',()=>$('card').classList.remove('playing'));
 /* extras */
 $('vol').oninput=e=>{au.volume=+e.target.value;e.target.style.setProperty('--v',e.target.value*100+'%')};
 addEventListener('keydown',e=>{
