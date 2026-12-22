@@ -68,7 +68,9 @@ main{border:1.5px solid transparent;background:linear-gradient(#3a2b5ecc,#3a2b5e
 @keyframes dance{0%,100%{transform:translateX(-18px) rotate(-12deg)}25%,75%{transform:translateY(-14px) scale(.96,1.05)}50%{transform:translateX(18px) rotate(12deg)}}
 @media (prefers-reduced-motion:reduce){#cat{animation:none!important}}
 .wrap{margin-top:130px}
-#cat[src="cat.gif"],.playing #cat[src="cat.gif"]{animation:none;top:-157px}
+#cat:not([src="cat.png"]),.playing #cat:not([src="cat.png"]){animation:none;top:-157px}
+body{grid-template-columns:minmax(0,1fr);justify-items:center;overflow-x:clip}
+html{overflow-x:clip;background:#1b1d44}
 </style>
 </head>
 <body>
@@ -81,7 +83,7 @@ main{border:1.5px solid transparent;background:linear-gradient(#3a2b5ecc,#3a2b5e
 <button id="gate">tap to come in ♡</button>
 <div class="wrap">
 <main id="card">
-  <img id="cat" src="cat.gif" onerror="this.onerror=null;this.src='cat.png'" alt="">
+  <img id="cat" src="cat-still.png" alt="" onerror="this.onerror=null;this.src='cat.png'">
   <img id="av" src="pfp.png" onerror="this.onerror=null;this.src='https://github.com/Rkg1s.png'" alt="Rk’s avatar">
   <h1>Rk</h1>
   <p class="bio">just a random guy making random things.<br>stay a while, the music’s nice.</p>
@@ -180,6 +182,12 @@ if(au.src)lyrics();
 
 au.addEventListener('play',()=>$('card').classList.add('playing'));
 au.addEventListener('pause',()=>$('card').classList.remove('playing'));
+/* kitten only dances while music plays */
+new Image().src='cat.gif';
+const kitty=src=>{const k=$('cat');if(k.getAttribute('src')!=='cat.png')k.src=src};
+au.addEventListener('playing',()=>kitty('cat.gif'));
+au.addEventListener('pause',()=>kitty('cat-still.png'));
+au.addEventListener('error',()=>{$('song').textContent='couldn’t load: '+tracks[n][0]});
 /* extras */
 $('vol').oninput=e=>{au.volume=+e.target.value;e.target.style.setProperty('--v',e.target.value*100+'%')};
 addEventListener('keydown',e=>{
