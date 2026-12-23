@@ -123,15 +123,13 @@ main{padding:120px 34px 22px;border-radius:30px;isolation:isolate}
 #seek{grid-area:2/5}.time{grid-area:3/5}
 .box .vol{margin-top:10px;padding:3px 14px}
 @media(max-width:520px){main{padding:100px 18px 20px}.box .player{grid-template-columns:60px 32px 32px 32px 1fr;gap:4px 8px}#cover,.playing~.box #cover{width:60px;height:60px}.box .player button{width:32px;height:32px}}
+.box #viz{position:static;display:block;width:100%;height:240px;object-fit:cover;object-position:bottom;border-radius:18px;margin-bottom:12px;background:#000;filter:none;opacity:1}
 </style>
-<style>body:has(video) #town{display:none}body video{object-position:bottom;filter:grayscale(1) brightness(.85)}</style>
 </head>
 <body>
-<video src="bg.mp4" muted loop autoplay playsinline onerror="this.remove()"></video>
 <button id="mute" aria-label="Mute">🔊</button>
 <div id="photo"></div>
 <!-- optional video background: add bg.mp4 next to this file -->
-<video src="bg.mp4" muted loop autoplay playsinline onerror="this.remove()"></video>
 <div class="moon"></div>
 <svg class="city" style="width:100%;height:24vh;fill:#1a1533" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 100V60h30V40h25v30h20V25h35v45h25V50h30v20h20V35h15V20h10v15h15v35h30V45h40v25h20V30h30v35h25V55h30v45z"/></svg>
 <canvas id="town"></canvas>
@@ -152,6 +150,7 @@ main{padding:120px 34px 22px;border-radius:30px;isolation:isolate}
   <div class="go"><a href="terminal.html">my terminal</a><a href="music.html">my music</a><a href="privacy.html">privacy</a><a href="terms.html">terms</a></div>
 </main>
 <div class="box">
+  <video id="viz" src="cats.mp4" poster="cats.jpg" muted loop playsinline preload="auto" onerror="this.remove()"></video>
   <div class="player">
     <img id="cover" src="pfp.png" alt="">
     <button id="pv" aria-label="Previous track">⏮</button>
@@ -266,6 +265,9 @@ async function presence(){
   }catch(e){}
 }
 presence();setInterval(presence,30000);
+/* cats bounce only while music plays */
+au.addEventListener('playing',()=>$('viz')?.play().catch(()=>{}));
+au.addEventListener('pause',()=>$('viz')?.pause());
 /* extras */
 $('vol').oninput=e=>{au.volume=+e.target.value;e.target.style.setProperty('--v',e.target.value*100+'%')};
 addEventListener('keydown',e=>{
