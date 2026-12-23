@@ -111,6 +111,9 @@ nav a{color:#fff;filter:drop-shadow(0 0 7px #fff)}
 .box #viz{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;z-index:-1;filter:none;opacity:.45}
 .go{flex-wrap:nowrap;gap:18px;font-size:20px;white-space:nowrap}
 @media(min-width:1200px){.wrap{position:relative}#side{position:absolute;left:calc(50% + 225px);top:50%;margin-top:-210px;translate:0 -60px}}
+#vc{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;opacity:.75}
+#vc[hidden]{display:none}
+#vc svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -134,6 +137,7 @@ nav a{color:#fff;filter:drop-shadow(0 0 7px #fff)}
     <a href="https://github.com/Rkg1s" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.500 7.600.4.1.5-.2.5-.4v-1.500c-2.200.5-2.700-1-2.700-1-.4-.9-.9-1.200-.9-1.200-.7-.5.100-.5.100-.5.8.1 1.200.8 1.200.8.700 1.300 1.900.9 2.300.7.1-.5.300-.9.500-1.100-1.800-.2-3.600-.9-3.600-4 0-.9.3-1.600.8-2.100-.1-.2-.4-1 .1-2.100 0 0 .7-.2 2.200.8a7.500 7.500 0 0 1 4 0c1.500-1 2.200-.8 2.200-.8.4 1.100.200 1.900.100 2.100.5.600.8 1.300.8 2.100 0 3.100-1.900 3.700-3.700 3.900.3.300.6.800.6 1.500v2.200c0 .2.1.5.6.4A8 8 0 0 0 16 8c0-4.400-3.600-8-8-8z"/></svg></a>
   </nav>
   <div class="go"><a href="terminal.html">my terminal</a><a href="music.html">my music</a><a href="privacy.html">privacy</a><a href="terms.html">terms</a></div>
+  <div id="vc" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg><span></span></div>
 </main>
 <div class="box">
   <video id="viz" src="cats.mp4" poster="cats.jpg" muted loop playsinline preload="auto" onerror="this.remove()"></video>
@@ -254,6 +258,17 @@ presence();setInterval(presence,30000);
 /* cats bounce only while music plays */
 au.addEventListener('playing',()=>$('viz')?.play().catch(()=>{}));
 au.addEventListener('pause',()=>$('viz')?.pause());
+/* view count: counts each browser once */
+(async()=>{
+  let seen=false;try{seen=localStorage.getItem('rk-seen')}catch(e){}
+  try{
+    const r=await fetch(`https://abacus.jasoncameron.dev/${seen?'get':'hit'}/rkg1s.github.io/views`);
+    if(!r.ok)return;
+    const {value}=await r.json();
+    $('vc').querySelector('span').textContent=value;$('vc').hidden=false;
+    try{localStorage.setItem('rk-seen','1')}catch(e){}
+  }catch(e){}
+})();
 /* extras */
 $('vol').oninput=e=>{au.volume=+e.target.value;e.target.style.setProperty('--v',e.target.value*100+'%')};
 addEventListener('keydown',e=>{
