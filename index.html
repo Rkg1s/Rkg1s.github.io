@@ -114,6 +114,7 @@ nav a{color:#fff;filter:drop-shadow(0 0 7px #fff)}
 #vc{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;opacity:.75}
 #vc[hidden]{display:none}
 #vc svg{width:16px;height:16px}
+#gate{background:#1b1d44e6;backdrop-filter:none;-webkit-backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -298,7 +299,7 @@ town();addEventListener('resize',town);
 <style>
 @media (hover:hover) and (pointer:fine){
   html.ring,html.ring *{cursor:none!important}
-  #cur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 12px #fff,inset 0 0 8px #fff8;pointer-events:none;z-index:999;opacity:0}
+  #cur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 12px #fff,inset 0 0 8px #fff8;pointer-events:none;z-index:999;opacity:0;will-change:translate}
   #cur::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
   .dotfx,.burst{position:fixed;border-radius:50%;pointer-events:none;z-index:998}
   .dotfx{width:8px;height:8px;margin:-4px;background:#fff}
@@ -310,6 +311,7 @@ town();addEventListener('resize',town);
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   const root=document.documentElement,ring=document.createElement('div');
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let last=0;
   ring.id='cur';document.body.appendChild(ring);root.classList.add('ring');
   const fx=(cls,x,y,frames,ms)=>{
     const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';
@@ -317,7 +319,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   };
   addEventListener('pointermove',e=>{
     ring.style.opacity=1;ring.style.translate=e.clientX+'px '+e.clientY+'px';
-    if(!calm)fx('dotfx',e.clientX,e.clientY,[{opacity:.6,scale:1},{opacity:0,scale:.2}],300);
+    if(!calm&&e.timeStamp-last>30&&(last=e.timeStamp))fx('dotfx',e.clientX,e.clientY,[{opacity:.6,scale:1},{opacity:0,scale:.2}],300);
   });
   addEventListener('pointerdown',e=>{
     ring.style.scale=.75;
