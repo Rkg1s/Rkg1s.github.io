@@ -32,6 +32,9 @@ button{font:inherit;cursor:pointer}
 ol{list-style:none}
 li button{width:100%;display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border:0;border-radius:14px;background:none;color:#eee;text-align:left}
 li button:hover{background:#ffffff14}li button.sel{background:#fff;color:#000}
+#find{display:flex;gap:8px}#q{flex:1;min-width:0;padding:8px 14px;border-radius:99px;border:1px solid #ffffff33;background:#0006;color:#fff;font:inherit}
+#find button{padding:0 18px;border-radius:99px;border:0;background:#fff;color:#000}
+#msg{opacity:.6;margin:8px 4px 0}#found{max-height:260px;overflow:auto}
 </style></head>
 <body>
 <canvas id="town"></canvas>
@@ -56,6 +59,10 @@ li button:hover{background:#ffffff14}li button.sel{background:#fff;color:#000}
     <label class="vol">vol<input id="vol" type="range" min="0" max="1" step=".01" value=".8"></label>
   </section>
   <section class="box"><div id="ly"><div id="lines"></div></div></section>
+  <section class="box">
+    <form id="find"><input id="q" type="search" placeholder="search songs or artists" aria-label="Search songs"><button>search</button></form>
+    <p id="msg"></p><ol id="found"></ol>
+  </section>
   <section class="box"><ol id="list"></ol></section>
 </main>
 <audio id="au" preload="metadata"></audio>
@@ -69,12 +76,36 @@ const TRACKS=[
 const $=id=>document.getElementById(id),au=$('au');
 let idx=-1,shuffle=false,repeat=false,lyr=[],at=-1,req=0;
 au.volume=.8;
-TRACKS.forEach((t,i)=>{
+function row(t,parent,click){
   const li=document.createElement('li'),b=document.createElement('button');
   b.append(Object.assign(document.createElement('span'),{textContent:t.title}),Object.assign(document.createElement('span'),{textContent:t.artist}));
-  b.onclick=()=>i===idx?toggle():load(i);
-  li.append(b);$('list').append(li);
-});
+  b.onclick=click;li.append(b);$(parent).append(li);
+}
+const add=(t,i)=>row(t,'list',()=>i===idx?toggle():load(i));
+TRACKS.forEach(add);
+/* search Audius (free, full tracks) */
+const API='https://api.audius.co/v1/tracks/';
+let search=0;
+$('find').onsubmit=async e=>{
+  e.preventDefault();
+  const q=$('q').value.trim(),id=++search;if(!q)return;
+  $('found').replaceChildren();$('msg').textContent='searching…';
+  try{
+    const r=await fetch(API+'search?'+new URLSearchParams({query:q,app_name:'rk-site'}));
+    const {data}=await r.json();
+    if(id!==search)return;
+    const hits=data.filter(x=>x.is_streamable!==false).slice(0,20);
+    $('msg').textContent=hits.length?'from Audius':'nothing found';
+    hits.forEach(x=>{
+      const t={title:x.title,artist:x.user.name,url:API+x.id+'/stream?app_name=rk-site',art:x.artwork&&x.artwork['150x150']};
+      row(t,'found',()=>{
+        let i=TRACKS.findIndex(k=>k.url===t.url);
+        if(i<0){i=TRACKS.push(t)-1;add(t,i)}
+        load(i);
+      });
+    });
+  }catch(err){if(id===search)$('msg').textContent='search isn’t working right now'}
+};
 function show(list){
   $('lines').replaceChildren(...list.map(x=>Object.assign(document.createElement('p'),{textContent:x||'♪'})));
   $('lines').style.transform='translateY(70px)';at=-1;
@@ -95,7 +126,7 @@ function load(i){
   idx=(i+TRACKS.length)%TRACKS.length;const t=TRACKS[idx];
   $('title').textContent=t.title;$('artist').textContent=t.artist;au.src=t.url;
   $('seek').value=0;$('cur').textContent=$('dur').textContent='0:00';
-  const d=$('disc');d.onerror=()=>{d.onerror=null;d.src='pfp.png'};d.src=t.url.replace('.mp3','.jpg');
+  const d=$('disc');d.onerror=()=>{d.onerror=null;d.src='pfp.png'};d.src=t.art||t.url.replace('.mp3','.jpg');
   document.querySelectorAll('#list button').forEach((b,k)=>b.classList.toggle('sel',k===idx));
   lyrics(t);play();
 }
