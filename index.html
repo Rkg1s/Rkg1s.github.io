@@ -109,6 +109,8 @@ nav a{color:#fff;filter:drop-shadow(0 0 7px #fff)}
 @media(max-width:780px){#side{margin-top:-20px}}
 .box{isolation:isolate;overflow:hidden}
 .box #viz{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;z-index:-1;filter:none;opacity:.45}
+.go{flex-wrap:nowrap;gap:18px;font-size:20px;white-space:nowrap}
+@media(min-width:1200px){.wrap{position:relative}#side{position:absolute;left:calc(50% + 225px);top:50%;margin-top:-210px;translate:0 -60px}}
 </style>
 </head>
 <body>
@@ -181,7 +183,7 @@ if(!calm){
   addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse')return;
     const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
-    card.style.transform=`perspective(800px) translate(${x*16}px,${y*16}px) rotateY(${x*18}deg) rotateX(${-y*18}deg)`;
+    card.style.transform=`perspective(800px) translate(${x*8}px,${y*8}px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`;
   });
   document.documentElement.addEventListener('mouseleave',()=>card.style.transform='');
 }
@@ -277,6 +279,38 @@ function town(){
   });
 }
 town();addEventListener('resize',town);
+</script>
+<style>
+@media (hover:hover) and (pointer:fine){
+  html.ring,html.ring *{cursor:none!important}
+  #cur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 12px #fff,inset 0 0 8px #fff8;pointer-events:none;z-index:999;opacity:0}
+  #cur::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
+  .dotfx,.burst{position:fixed;border-radius:50%;pointer-events:none;z-index:998}
+  .dotfx{width:8px;height:8px;margin:-4px;background:#fff}
+  .burst{width:30px;height:30px;margin:-15px;border:2px solid #fff}
+}
+</style>
+<script>
+/* osu!-style cursor: ring, fading trail, click burst */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const root=document.documentElement,ring=document.createElement('div');
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  ring.id='cur';document.body.appendChild(ring);root.classList.add('ring');
+  const fx=(cls,x,y,frames,ms)=>{
+    const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';
+    document.body.appendChild(d);d.animate(frames,{duration:ms,easing:'ease-out'}).onfinish=()=>d.remove();
+  };
+  addEventListener('pointermove',e=>{
+    ring.style.opacity=1;ring.style.translate=e.clientX+'px '+e.clientY+'px';
+    if(!calm)fx('dotfx',e.clientX,e.clientY,[{opacity:.6,scale:1},{opacity:0,scale:.2}],300);
+  });
+  addEventListener('pointerdown',e=>{
+    ring.style.scale=.75;
+    if(!calm)fx('burst',e.clientX,e.clientY,[{opacity:1,scale:1},{opacity:0,scale:2.4}],400);
+  });
+  addEventListener('pointerup',()=>ring.style.scale=1);
+  root.addEventListener('mouseleave',()=>ring.style.opacity=0);
+}
 </script>
 </body>
 </html>
