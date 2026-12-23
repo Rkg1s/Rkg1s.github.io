@@ -1,11 +1,39 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terms · Rk</title>
-<style>body{background:#000;color:#ddd;font:15px/1.7 system-ui,sans-serif;max-width:620px;margin:0 auto;padding:32px 20px}h1,h2{color:#fff;line-height:1.3}h2{font-size:17px;margin-top:28px}a{color:#fff}</style></head>
-<body><p><a href="index.html">← back</a></p><h1>Terms</h1><p>Last updated: 23 December 2026</p>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100dvh;background:#000;color:#ddd;font:16px/1.7 Oswald,sans-serif;padding:90px 16px 40px;box-sizing:border-box}
+#town{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;box-sizing:border-box;max-width:620px;margin:0 auto;padding:30px 30px 24px;border-radius:30px;background:#222c;border:1px solid #ffffff26;backdrop-filter:blur(18px);box-shadow:0 20px 60px #000a}
+.kit{position:absolute;left:50%;top:-84px;height:100px;translate:-50% 0}
+h1,h2{color:#fff;line-height:1.2;font-family:"Pirata One",serif;font-weight:400;text-shadow:0 0 14px #fff8}
+h1{font-size:46px;margin:8px 0;text-align:center}h2{font-size:24px;margin-top:26px}
+a{color:#fff}
+</style></head>
+<body><canvas id="town"></canvas><main><img class="kit" src="cat.gif" alt=""><p><a href="index.html">← back</a></p><h1>Terms</h1><p>Last updated: 23 December 2026</p>
 <p>This is a personal, non-commercial page. By using it, you agree to these simple terms.</p>
 <h2>Use</h2><p>Look around and enjoy it. Please don’t attack, overload or misuse the site.</p>
 <h2>Content</h2><p>Music, lyrics, images and memes belong to their respective owners. If something here is yours and you want it removed, contact me.</p>
 <h2>Links</h2><p>I’m not responsible for other sites that this page links to.</p>
 <h2>No guarantees</h2><p>The site is provided as it is. It may change, break or go offline at any time.</p>
-<h2>Contact</h2><p>Message me on <a href="https://discord.com/users/1010224761936281680">Discord</a>.</p></body></html>
+<h2>Contact</h2><p>Message me on <a href="https://discord.com/users/1010224761936281680">Discord</a>.</p></main>
+<script>
+const $=id=>document.getElementById(id);
+function town(){
+  const c=$('town'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  [['#2a2a2a',.52,.10],['#1a1a1a',.38,.18],['#0c0c0c',.26,.3]].forEach(([col,tall,lit])=>{
+    for(let px=-10;px<W;){
+      const w=40+rnd()*70,h=H*tall*(.45+rnd()*.55),y=H-h;
+      x.fillStyle=col;x.fillRect(px,y,w,h);
+      if(rnd()<.3)x.fillRect(px+w/2,y-24,3,24);
+      for(let wy=y+10;wy<H-10;wy+=16)for(let wx=px+8;wx<px+w-10;wx+=13){
+        if(rnd()<lit){x.fillStyle=rnd()<.8?'#d8d8d8':'#777';x.fillRect(wx,wy,5,8)}
+      }
+      px+=w+rnd()*8;
+    }
+  });
+}
+town();addEventListener('resize',town);
+</script></body></html>
