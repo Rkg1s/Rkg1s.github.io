@@ -1,0 +1,7 @@
+/* black and white look for terminal.html and music.html */
+html[data-theme=cyan]{--bg:#0b0b0b;--fg:#eee;--dim:#aaa;--faint:#666;--cyan:#fff;--violet:#ccc;--green:#ddd;--amber:#bbb;--link:#fff;--label:#ddd;--vinyl:#0d0d0d;--vinyl-edge:#1c1c1c}
+html[data-theme=cyan] body{background:#000}
+html[data-theme=cyan] #crt,html[data-theme=cyan] .deck,html[data-theme=cyan] .controls,html[data-theme=cyan] .playlist{border:1px solid #ffffff26;border-radius:26px}
+html[data-theme=cyan] .banner,html[data-theme=cyan] h1,html[data-theme=cyan] .lyric-line.active{text-shadow:0 0 12px #fff8}
+html[data-theme=cyan] .playlist li.on{background:#ffffff14}
+html[data-theme=cyan] .playlist li.on .t{text-shadow:0 0 8px #fff8}
